@@ -52,7 +52,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('rel.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('rel.'+k,JSON.stringify(v))}catch(e){}}};
 let me=LS.get('me',null),id=LS.get('id',null),votes=LS.get('votes',{});
-if(!id){id='w'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);LS.set('id',id)}
+const nameId=n=>'n-'+String(n).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+if(me)id=nameId(me);
+if(!id){id='w'+Math.random().toString(36).slice(2,12)+Date.now().toString(36)}LS.set('id',id);
 let cfg=null,cfgAt='',live={phase:'idle'},img={},net=true,sent={};
 const get=async p=>{const r=await fetch(URL_+'/rest/v1/'+p,{headers:H,cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
 const upsert=async(t,row)=>{const r=await fetch(URL_+'/rest/v1/'+t,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});if(!r.ok)throw new Error(r.status)};
@@ -72,7 +74,7 @@ function render(){
   document.body.classList.toggle('gold',!!(c&&c.gold)&&ph!=='idle'&&ph!=='end');
   const idx=c?cats().indexOf(c)+1:0;
   const head=c?`<div class="kick">${c.gold?'★ El premio más importante de la noche ★':`Premio ${idx} de ${cats().length}`}</div><h2>${esc(c.name)}</h2>`:'';
-  const who=`<p class="mut" style="text-align:center">Votas como <b>${esc(me)}</b> · <button class="btn" data-a="notme" style="min-height:34px;padding:4px 12px">Cambiar</button></p>`;
+  const who=`<p class="mut" style="text-align:center">Votas como <b>${esc(me)}</b> ${(live.phase||'idle')==='idle'?'· <button class="btn" data-a="notme" style="min-height:34px;padding:4px 12px">Cambiar</button>':''}</p>`;
   let h='';
   if(!c||ph==='idle')h=cover('¡Bienvenido, '+esc(me)+'!','Deja esta pantalla abierta: cuando toque votar, aparecerán aquí los nominados.');
   else if(ph==='end')h=`<div class="card"><h2>¡Gracias por votar!</h2><p class="mut">Mira la pantalla para ver el palmarés.</p></div>`;
@@ -91,14 +93,14 @@ function render(){
 }
 $('#app').addEventListener('click',e=>{
   const m=e.target.closest('[data-me]');if(m){setMe(m.dataset.me);return}
-  if(e.target.closest('[data-a="notme"]')){upsert('gala_voters',{voter:id,name:'',seen:new Date(0).toISOString()}).catch(()=>{});me=null;LS.set('me',null);loadTaken().then(render);render();return}
+  if(e.target.closest('[data-a="notme"]')&&(live.phase||'idle')==='idle'){upsert('gala_voters',{voter:id,name:'',seen:new Date(0).toISOString()}).catch(()=>{});me=null;LS.set('me',null);loadTaken().then(render);render();return}
   const v=e.target.closest('[data-v]');if(v&&live.phase==='voting'&&live.cat)vote(v.dataset.v);
 });
 
 let taken=new Set();
-async function loadTaken(){try{const since=new Date(Date.now()-120e3).toISOString();const rows=await get('gala_voters?select=voter,name&seen=gt.'+encodeURIComponent(since));taken=new Set(rows.filter(r=>r.voter!==id&&r.name).map(r=>r.name.trim().toLowerCase()))}catch(e){}}
+async function loadTaken(){try{const since=new Date(Date.now()-120e3).toISOString();const rows=await get('gala_voters?select=voter,name&seen=gt.'+encodeURIComponent(since));taken=new Set(rows.filter(r=>r.name&&(!me||r.voter!==id)).map(r=>r.name.trim().toLowerCase()))}catch(e){}}
 setInterval(()=>{if(!me)loadTaken().then(render)},4000);
-async function setMe(n){n=n.slice(0,40).trim();if(!(cfg.people||[]).includes(n))return;await loadTaken();if(taken.has(n.toLowerCase())){alert(n+' ya ha sido elegido en otro móvil.');render();return}me=n;LS.set('me',me);beat();render()}
+async function setMe(n){n=n.slice(0,40).trim();if(!(cfg.people||[]).includes(n))return;await loadTaken();if(taken.has(n.toLowerCase())){alert(n+' ya ha sido elegido en otro móvil.');render();return}me=n;id=nameId(n);LS.set('id',id);LS.set('me',me);beat();render()}
 async function vote(pick){const k=live.cat+'.'+(live.r||0);votes[k]=pick;LS.set('votes',votes);render();
   try{await upsert('gala_votes',{voter:id,name:me,cat:live.cat,round:live.r||0,pick,updated_at:new Date().toISOString()});sent[k]=pick;net=true}catch(e){net=false}render()}
 async function beat(){if(!me)return;try{await upsert('gala_voters',{voter:id,name:me,seen:new Date().toISOString()})}catch(e){}}
