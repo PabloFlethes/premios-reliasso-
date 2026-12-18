@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premios Reliasso 2026 · Votar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#030a2b;--gold:#cfdcff;--gold2:#fff;--ink:#f2f5ff;--mut:#a9b8e6;--line:rgba(160,190,255,.3);--card:rgba(255,255,255,.06);--blue:#2f7bff}
+body.gold{--gold:#ffe08a;--gold2:#fff4cf;--blue:#f0b93a;--mut:#ecd6a2;--line:rgba(255,210,110,.45)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(60% 50% at 50% 0%,rgba(80,140,255,.45),transparent 70%),radial-gradient(120% 90% at 50% 10%,#0d1f78 0%,#06103f 50%,#020620 100%) fixed #030a2b;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif}
+body.gold{background:radial-gradient(60% 50% at 50% 0%,rgba(255,196,70,.55),transparent 70%),radial-gradient(120% 90% at 50% 10%,#6b4508 0%,#2e1a03 50%,#0d0701 100%) fixed #140c02}
+h1,h2{font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;text-transform:uppercase;line-height:1.05;margin:0}
+main{max-width:560px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:16px}
+.top{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}.top b{font-family:"Saira Condensed",Impact,sans-serif;font-size:22px;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:32px;color:var(--gold2);margin:4px 0 8px}
+.kick{font-size:13px;color:var(--mut)}.mut{color:var(--mut)}
+.btn{min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+.btn.gold{background:#fff;color:#06103f}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}.names .btn{justify-content:flex-start}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--gold)}
+.vote{display:grid;gap:10px;margin-top:12px}
+.vote button{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:inherit;font-size:18px;font-weight:600;text-align:start;cursor:pointer;position:relative}
+.vote button img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;pointer-events:none}
+.vote button.on{border-color:var(--gold);background:rgba(47,123,255,.25)}.vote button.on::after{content:"✓";margin-inline-start:auto;font-size:22px;color:var(--gold2)}
+.vote.media{grid-template-columns:repeat(2,minmax(0,1fr))}.vote.media button{flex-direction:column;align-items:stretch;padding:6px;text-align:center;font-size:15px}
+.vote.media button img{width:100%;height:auto;aspect-ratio:1;border-radius:10px}.vote.media button.on::after{position:absolute;top:10px;right:12px;background:#06103f;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.cover{border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--line)}.cover img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.cover div{position:absolute;inset:auto 0 0 0;padding:40px 14px 12px;background:linear-gradient(transparent,rgba(2,6,32,.92));text-align:center}.cover h1{font-size:clamp(30px,9vw,44px)}
+.status{margin-top:12px;color:var(--mut)}.status.ok{color:var(--gold2)}
+.pulse{animation:pu 1.4s ease-in-out infinite}@keyframes pu{50%{opacity:.6}}
+.big{font-family:"Saira Condensed",Impact,sans-serif;font-size:clamp(34px,10vw,52px);color:var(--gold2);text-transform:uppercase;line-height:1.05;margin:8px 0}
+.warn{border:1px solid #ff9b9b;color:#ffd0d0;border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.3)}
+input{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><b id="t">Premios Reliasso 2026</b></div>
+  <div id="app"><div class="card"><h2>Cargando…</h2><p class="mut">Conectando con la gala.</p></div></div>
+</main>
+<script>
+{
+const URL_='https://equzahhdfhlfppoknilq.supabase.co',KEY='sb_publishable_eXGftkq4dw8paXxTLcqwmQ_rT3atAHB';
+const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('rel.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('rel.'+k,JSON.stringify(v))}catch(e){}}};
+let me=LS.get('me',null),id=LS.get('id',null),votes=LS.get('votes',{});
+if(!id){id='w'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);LS.set('id',id)}
+let cfg=null,cfgAt='',live={phase:'idle'},img={},net=true,sent={};
+const get=async p=>{const r=await fetch(URL_+'/rest/v1/'+p,{headers:H,cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
+const upsert=async(t,row)=>{const r=await fetch(URL_+'/rest/v1/'+t,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});if(!r.ok)throw new Error(r.status)};
+const src=k=>{const u=img[k];return typeof u==='string'&&u.startsWith('data:image/')?u:''};
+const pic=(k,cls)=>{const s=src(k);return s?`<img ${cls?`class="${cls}"`:''} src="${esc(s)}" alt="">`:''};
+const cats=()=>(cfg&&cfg.cats)||[];
+const catById=c=>cats().find(x=>x.id===c);
+const setApp=h=>{const a=$('#app');if(a._h!==h){a._h=h;a.innerHTML=h}};
+function cover(t,s){return `${src('cover')?`<div class="cover">${pic('cover')}<div><span class="kick">★ Casa rural 2026 ★</span><h1>${esc(cfg.title||'Premios Reliasso 2026')}</h1></div></div>`:''}<div class="card" style="text-align:center">${t?`<h2>${t}</h2>`:''}<p class="mut" style="margin:0">${s}</p></div>`}
+function render(){
+  if(!cfg||!cfg.cats){setApp(`<div class="card"><h2>${net?'Preparando la gala…':'Sin conexión'}</h2><p class="mut">${net?'En cuanto el presentador la active, aparecerá aquí.':'Revisa tu conexión a internet.'}</p></div>`);return}
+  $('#t').textContent=cfg.title||'Premios Reliasso 2026';document.title=(cfg.title||'Premios')+' · Votar';
+  const warn=net?'':'<div class="warn">Sin conexión. Reintentando…</div>';
+  if(!me){
+    setApp(warn+cover('','Elige tu nombre para votar.')+`<div class="card"><div class="names">${(cfg.people||[]).map(p=>`<button class="btn" data-me="${esc(p)}">${pic('av:'+p,'av')}${esc(p)}</button>`).join('')}</div><form class="row" id="f"><input id="in" maxlength="40" placeholder="Otro nombre"><button class="btn gold">Entrar</button></form></div>`);return}
+  const c=catById(live.cat),ph=live.phase||'idle';
+  document.body.classList.toggle('gold',!!(c&&c.gold)&&ph!=='idle'&&ph!=='end');
+  const idx=c?cats().indexOf(c)+1:0;
+  const head=c?`<div class="kick">${c.gold?'★ El premio más importante de la noche ★':`Premio ${idx} de ${cats().length}`}</div><h2>${esc(c.name)}</h2>`:'';
+  const who=`<p class="mut" style="text-align:center">Votas como <b>${esc(me)}</b> · <button class="btn" data-a="notme" style="min-height:34px;padding:4px 12px">Cambiar</button></p>`;
+  let h='';
+  if(!c||ph==='idle')h=cover('¡Bienvenido, '+esc(me)+'!','Deja esta pantalla abierta: cuando toque votar, aparecerán aquí los nominados.');
+  else if(ph==='end')h=`<div class="card"><h2>¡Gracias por votar!</h2><p class="mut">Mira la pantalla para ver el palmarés.</p></div>`;
+  else if(ph==='voting'){
+    const k=c.id+'.'+(live.r||0),pick=votes[k],only=Array.isArray(live.only)&&live.only.length?live.only:null;
+    const noms=(c.noms||[]).filter(n=>!only||only.includes(n.id));
+    const med=noms.length&&noms.every(n=>n.media);
+    const ok=pick&&sent[k]===pick;
+    h=`<div class="card">${head}<p class="pulse"><b>${only?'¡Desempate! Vota de nuevo':'¡Vota ya!'}</b></p><div class="vote${med?' media':''}">${noms.map(n=>`<button data-v="${esc(n.id)}" class="${pick===n.id?'on':''}">${pic(n.img||'')}<span>${esc(n.name)}</span></button>`).join('')}</div><p class="status ${ok?'ok':''}">${!pick?'Toca a quién le das tu voto. Puedes cambiarlo hasta que se cierre.':ok?'✓ Voto recibido. Puedes cambiarlo hasta que se cierre.':'Enviando tu voto…'}</p></div>`;
+  }
+  else if(ph==='closed')h=`<div class="card">${head}<p>Votación cerrada.</p><p class="mut">Mira la pantalla.</p></div>`;
+  else if(ph==='reveal'){const w=Array.isArray(live.win)?live.win:[];const done=!!live.shown;
+    h=`<div class="card">${head}${done&&w.length?`<div class="kick">${live.tie?'Empate':'Ganador'}</div><p class="big">${esc(w.join(' y '))}</p>`:'<p class="big pulse">Y el premio es para…</p><p class="mut">Mira la pantalla.</p>'}</div>`}
+  else h=`<div class="card">${head}<p class="mut">Mira la pantalla: ahora vienen los nominados. En cuanto se abra la votación podrás votar aquí.</p></div>`;
+  setApp(warn+h+who);
+}
+$('#app').addEventListener('click',e=>{
+  const m=e.target.closest('[data-me]');if(m){setMe(m.dataset.me);return}
+  if(e.target.closest('[data-a="notme"]')){me=null;LS.set('me',null);render();return}
+  const v=e.target.closest('[data-v]');if(v&&live.phase==='voting'&&live.cat)vote(v.dataset.v);
+});
+$('#app').addEventListener('submit',e=>{e.preventDefault();const v=$('#in').value.trim();if(v)setMe(v)});
+function setMe(n){me=n.slice(0,40);LS.set('me',me);beat();render()}
+async function vote(pick){const k=live.cat+'.'+(live.r||0);votes[k]=pick;LS.set('votes',votes);render();
+  try{await upsert('gala_votes',{voter:id,name:me,cat:live.cat,round:live.r||0,pick,updated_at:new Date().toISOString()});sent[k]=pick;net=true}catch(e){net=false}render()}
+async function beat(){if(!me)return;try{await upsert('gala_voters',{voter:id,name:me,seen:new Date().toISOString()})}catch(e){}}
+async function loadCfg(){try{const r=await get('gala_cfg?id=eq.1&select=data,updated_at');if(r[0]&&r[0].updated_at!==cfgAt){cfgAt=r[0].updated_at;cfg=r[0].data;const ims=await get('gala_img?select=k,uri');img={};ims.forEach(x=>img[x.k]=x.uri)}net=true}catch(e){net=false}render()}
+async function loadLive(){try{const r=await get('gala_live?id=eq.1&select=data');if(r[0]){const d=r[0].data||{};if(JSON.stringify(d)!==JSON.stringify(live)){live=d;
+      const k=(d.cat||'')+'.'+(d.r||0);if(d.phase==='voting'&&votes[k]&&sent[k]!==votes[k])vote(votes[k])}}net=true}catch(e){net=false}render()}
+loadCfg().then(loadLive);setInterval(loadLive,1500);setInterval(loadCfg,15000);setInterval(beat,10000);beat();setInterval(()=>{if(live.phase==='reveal')render()},500);
+}
+</script>
+</body>
+</html>
