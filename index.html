@@ -67,7 +67,7 @@ function render(){
   $('#t').textContent=cfg.title||'Premios Reliasso 2026';document.title=(cfg.title||'Premios')+' · Votar';
   const warn=net?'':'<div class="warn">Sin conexión. Reintentando…</div>';
   if(!me){
-    setApp(warn+cover('','Elige tu nombre para votar.')+`<div class="card"><div class="names">${(cfg.people||[]).map(p=>`<button class="btn" data-me="${esc(p)}">${esc(p)}</button>`).join('')}</div><form class="row" id="f"><input id="in" maxlength="40" placeholder="Otro nombre"><button class="btn gold">Entrar</button></form></div>`);return}
+    setApp(warn+cover('','Elige tu nombre para votar.')+`<div class="card"><div class="names">${(cfg.people||[]).filter(p=>!taken.has(p.toLowerCase())).map(p=>`<button class="btn" data-me="${esc(p)}">${esc(p)}</button>`).join('')}</div><form class="row" id="f"><input id="in" maxlength="40" placeholder="Otro nombre"><button class="btn gold">Entrar</button></form></div>`);return}
   const c=catById(live.cat),ph=live.phase||'idle';
   document.body.classList.toggle('gold',!!(c&&c.gold)&&ph!=='idle'&&ph!=='end');
   const idx=c?cats().indexOf(c)+1:0;
@@ -91,18 +91,21 @@ function render(){
 }
 $('#app').addEventListener('click',e=>{
   const m=e.target.closest('[data-me]');if(m){setMe(m.dataset.me);return}
-  if(e.target.closest('[data-a="notme"]')){me=null;LS.set('me',null);render();return}
+  if(e.target.closest('[data-a="notme"]')){upsert('gala_voters',{voter:id,name:'',seen:new Date(0).toISOString()}).catch(()=>{});me=null;LS.set('me',null);loadTaken().then(render);render();return}
   const v=e.target.closest('[data-v]');if(v&&live.phase==='voting'&&live.cat)vote(v.dataset.v);
 });
 $('#app').addEventListener('submit',e=>{e.preventDefault();const v=$('#in').value.trim();if(v)setMe(v)});
-function setMe(n){me=n.slice(0,40);LS.set('me',me);beat();render()}
+let taken=new Set();
+async function loadTaken(){try{const since=new Date(Date.now()-12*3600e3).toISOString();const rows=await get('gala_voters?select=voter,name&seen=gt.'+encodeURIComponent(since));taken=new Set(rows.filter(r=>r.voter!==id&&r.name).map(r=>r.name.trim().toLowerCase()))}catch(e){}}
+setInterval(()=>{if(!me)loadTaken().then(render)},4000);
+async function setMe(n){n=n.slice(0,40).trim();await loadTaken();if(taken.has(n.toLowerCase())){alert(n+' ya ha sido elegido en otro móvil.');render();return}me=n;LS.set('me',me);beat();render()}
 async function vote(pick){const k=live.cat+'.'+(live.r||0);votes[k]=pick;LS.set('votes',votes);render();
   try{await upsert('gala_votes',{voter:id,name:me,cat:live.cat,round:live.r||0,pick,updated_at:new Date().toISOString()});sent[k]=pick;net=true}catch(e){net=false}render()}
 async function beat(){if(!me)return;try{await upsert('gala_voters',{voter:id,name:me,seen:new Date().toISOString()})}catch(e){}}
 async function loadCfg(){try{const r=await get('gala_cfg?id=eq.1&select=data,updated_at');if(r[0]&&r[0].updated_at!==cfgAt){cfgAt=r[0].updated_at;cfg=r[0].data;const ims=await get('gala_img?select=k,uri');img={};ims.forEach(x=>img[x.k]=x.uri)}net=true}catch(e){net=false}render()}
 async function loadLive(){try{const r=await get('gala_live?id=eq.1&select=data');if(r[0]){const d=r[0].data||{};if(JSON.stringify(d)!==JSON.stringify(live)){live=d;
       const k=(d.cat||'')+'.'+(d.r||0);if(d.phase==='voting'&&votes[k]&&sent[k]!==votes[k])vote(votes[k])}}net=true}catch(e){net=false}render()}
-loadCfg().then(loadLive);setInterval(loadLive,1500);setInterval(loadCfg,15000);setInterval(beat,10000);beat();setInterval(()=>{if(live.phase==='reveal')render()},500);
+loadTaken().then(loadCfg).then(loadLive);setInterval(loadLive,1500);setInterval(loadCfg,15000);setInterval(beat,10000);beat();setInterval(()=>{if(live.phase==='reveal')render()},500);
 }
 </script>
 </body>
